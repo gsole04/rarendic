@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05030d;color:#fff4dc;
 <div id="stage">
   <div id="top">
     <div id="hud">
-      <div class="plaque" id="hl"><small>Ronda</small><b id="rd">1/10</b></div>
+      <div class="plaque" id="hl"><small>Ronda</small><b id="rd">1/7</b></div>
       <div class="plaque" id="hc"><small>Temps</small><b id="tv">30</b></div>
       <div class="plaque" id="hr"><small>Punts</small><b id="sc">0</b><span id="stk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
     </div>
@@ -48,7 +48,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#05030d;color:#fff4dc;
   <div id="start" class="ov pixframe">
     <h1 class="title" aria-label="Rarèndic"><span class="t-ghost t-cyan">RARÈNDIC</span><span class="t-ghost t-pink">RARÈNDIC</span><span class="t-main">RARÈNDIC</span></h1>
     <div class="subtitle">La Volta al Món</div><div id="hello"></div><canvas id="srun" width="150" height="62" aria-hidden="true"></canvas>
-    <div class="rules"><span>10 preguntes</span><span>30 s cadascuna</span></div>
+    <div class="rules"><span>7 preguntes</span><span>30 s cadascuna</span></div>
     <div class="legend" id="legend"></div>
     <p class="bonus">Com més rara la paraula, més lluny arribes. Respondre de pressa i encadenar encerts dona punts extra.</p>
     <div class="row"><button id="begin" type="button" class="bigbtn">Comença la volta</button></div>
@@ -201,16 +201,16 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 // famílies de preguntes semblants: com a màxim una per partida (dos sinònims)
 const FAM=[["amaga",/amagui/,1],["lletres",/lletres de «/,1],["composta",/composta/,1],["anagrama",/anagrama/,1],["sinonim",/sinònim|manera de dir|vulgui dir/,2]];
 const family=q=>FAM.find(f=>f[1].test(q.q));
-function pick(seed,n=10){
+function pick(seed,n=7){
   const r=rng(seed),mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
   const a=mix(POOL.map((_,k)=>k)),seen={},out=[];
-  // cada partida: 4 preguntes de llista, 2 de món i 4 de regla, barrejades
+  // cada partida: 3 preguntes de llista, 1 de món i 3 de regla, barrejades
   const take=(want,ok)=>{for(const k of a){if(!want)break;const q=POOL[k],f=family(q);if(!ok(q)||(f&&(seen[f[0]]||0)>=f[2]))continue;if(f)seen[f[0]]=(seen[f[0]]||0)+1;out.push(k);want--;}};
-  take(n-6,q=>!q.regla&&!q.mon);take(2,q=>q.mon);take(4,q=>q.regla);
+  take(n-4,q=>!q.regla&&!q.mon);take(1,q=>q.mon);take(3,q=>q.regla);
   return mix(out).map(k=>POOL[k]);
 }
 const dayseed=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
-let Q=pick(Math.floor(Math.random()*4294967296));   // 10 preguntes a l’atzar a cada partida
+let Q=pick(Math.floor(Math.random()*4294967296));   // 7 preguntes a l’atzar a cada partida
 
 const LIMIT=30,RMQ=matchMedia("(prefers-reduced-motion:reduce)");let RM=RMQ.matches;
 let DAY=0,i=0,total=0,base=0,streak=0,sPressa=0,sRatxa=0,curLeft=30,tiers=[],busy=true,tm=null,deadline=0,expired=false,hist=[],msgT=null,lastTick=0;
@@ -346,7 +346,7 @@ async function finish(tier,word,msg){estrenaFi();
     Sfx.whoosh();juice(tier,word,m,T[tier][2]);
   }
   else{Sfx.buzz();World.fail();banner(msg==="Temps esgotat"?"TEMPS!":"PASSAT","+0","#b3262e",900,false,0);}
-  World.setDistance(World.distOf(base),{animate:true});
+  World.setDistance(World.distOf(base*10/Q.length),{animate:true});
   const line=tier?`<span style="color:${T[tier][2]}">${esc(word)}</span> · ${T[tier][0]} · +${m}`:(word?`${esc(word)} · `:"")+esc(msg||"Sense resposta")+" · +0";
   if(tier)$("panel").classList.add("hide");   // després del banner no cal el record de la resposta
   else{$("res").innerHTML=line;$("qt").classList.add("hide");$("res").classList.remove("hide");}
@@ -424,7 +424,7 @@ $("next").onclick=async()=>{
   if(i<Q.length-1){i++;show();return;}
   stopTimer();Sfx.bed(0);["ctl","nx","panel","jok"].forEach(id=>$(id).classList.add("hide"));
   World.celebrate();Sfx.celebrate();
-  const fin=World.distOf(base);
+  const fin=World.distOf(base*10/Q.length);
   const km=Math.round(fin*KM_MON);
   const top=World.topAt(fin);
   $("eh").textContent=DAY?"★ Repte del dia ★":"Has recorregut";
@@ -441,6 +441,7 @@ $("next").onclick=async()=>{
   {const rc=$("record");rc.classList.remove("rec");if(res.record){rc.textContent="★ Nou rècord personal! ↑";if(!RM){void rc.offsetWidth;rc.classList.add("rec");}rvT.push(setTimeout(()=>{Sfx.streak(9);vib([30,40,30]);},900));}}
   if(DAY)$("share").textContent=$("share").textContent.replace("Rarèndic",`Rarèndic · Repte del ${new Date().toLocaleDateString("ca")}`);
   lastRun={km,total,top,rank:$("rank").textContent,tiers:[...tiers],daily:!!DAY};
+  if(DAY)Ach.saveDailyRes(DAY,{total,base,sPressa,sRatxa,km,tiers:[...tiers],rank:$("rank").textContent,top:top?{n:top.n,l:top.l}:null,rounds:hist.map(x=>({w:x.word,t:x.tier,m:x.m,g:x.msg,q:x.q.q}))});
   renderRows();
   $("end").classList.remove("hide");
   reveal(km);
@@ -511,7 +512,31 @@ const play=async()=>{
   if(!window.LEXIC){const b=$("begin"),t=b.textContent;b.disabled=true;b.textContent="Carregant…";await window.LEXIC_READY;b.disabled=false;b.textContent=t;}   // lexic.js (1,4 MB) carrega en segon pla
   document.body.classList.toggle("daily",!!DAY);used={pista:false,temps:false};Sfx.unlock();$("start").classList.add("hide");World.reset();Ach.start();show();};
 $("begin").onclick=play;
-$("daily").onclick=()=>{DAY=dayseed();Q=pick(DAY);play();};
+// Repte del dia: una sola partida per dia i navegador; després el botó ensenya el resultat desat
+function showDaily(d,r){
+  DAY=d;Q=pick(d);document.body.classList.add("daily");
+  hist=r.rounds.map((x,n)=>Q[n]&&Q[n].q===x.q?{q:Q[n],word:x.w,tier:x.t,m:x.m,msg:x.g}:null).filter(Boolean);   // si el banc de preguntes ha canviat, no s'hi mostren les files
+  tiers=[...r.tiers];total=r.total;base=r.base;sPressa=r.sPressa;sRatxa=r.sRatxa;
+  stopTimer();["ctl","nx","panel","jok"].forEach(id=>$(id).classList.add("hide"));
+  $("start").classList.add("hide");World.reset();World.setDistance(World.distOf(r.base*10/Q.length),{animate:false});
+  $("eh").textContent="★ Repte del dia ★";
+  $("big").textContent=r.km.toLocaleString("ca")+" km";
+  $("lm").textContent=r.top?`${r.top.n} — ${r.top.l}`:"";
+  $("rank").textContent=r.rank;
+  $("score").innerHTML=`Raresa <b>${r.base}</b> + pressa <b>${r.sPressa}</b> + ratxa <b>${r.sRatxa}</b><br>= <b>${r.total} punts</b>`;
+  $("share").textContent=`Rarèndic · Repte del ${new Date().toLocaleDateString("ca")}\n${r.tiers.map(t=>["⬛","🔵","🔴","🟣","🟡"][t]).join("")}\n${r.total} punts · 🪵 ${r.km.toLocaleString("ca")} km${r.top?` · ${r.top.n}`:""}`;
+  {const rc=$("record");rc.classList.remove("rec");rc.textContent="Ja has fet el repte d’avui · torna demà";}
+  $("tstrip").innerHTML=tiers.map((t,k)=>`<i class="t${t}" style="--k:${k}"></i>`).join("");
+  lastRun={km:r.km,total:r.total,top:r.top,rank:r.rank,tiers:[...r.tiers],daily:true};
+  renderRows();$("copy").textContent="Copia";
+  $("end").classList.remove("hide");revealAll(r.km);
+}
+$("daily").onclick=()=>{
+  const d=dayseed(),r=Ach.dailyRes(d);
+  if(r){showDaily(d,r);return;}
+  if(Ach.daily(d)!==undefined){toast(`Ja has fet el repte d’avui: <b>${Ach.daily(d)} punts</b>. Torna demà!`);return;}   // partida d'abans de desar-ne el detall
+  DAY=d;Q=pick(DAY);play();
+};
 dailyLabel();
 $("openpass").onclick=$("endpass").onclick=()=>Ach.open();
 $("closepass").onclick=()=>Ach.close();

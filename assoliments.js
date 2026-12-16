@@ -1,7 +1,7 @@
 /* assoliments.js — assoliments, passaport de segells i rècords. Tot es desa al navegador (localStorage). */
 (function () {
   const KEY = "rarendic.v1";
-  const base = () => ({ got: {}, stamps: {}, games: 0, words: [], km: 0, best: 0, daily: {}, rares: [] });
+  const base = () => ({ got: {}, stamps: {}, games: 0, words: [], km: 0, best: 0, daily: {}, dailyRes: {}, rares: [] });
   let S = base();
   try { S = Object.assign(base(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* sense emmagatzematge o dades malmeses: es comença de zero */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn("Rarèndic: no es pot desar el progrés", e); } };
@@ -15,8 +15,8 @@
     ["llampec", "⚡", "Llampec", "Encerta amb 25 segons o més de marge"],
     ["pels", "😅", "Pels pèls", "Encerta amb 3 segons o menys"],
     ["ratxa5", "🔥", "En ratxa", "5 encerts seguits"],
-    ["ple", "🎯", "Ple al deu", "10 de 10 en una partida"],
-    ["regles", "🧩", "Trencaclosques", "Encerta les 4 preguntes de regla d’una partida"],
+    ["ple", "🎯", "Ple al set", "7 de 7 en una partida"],
+    ["regles", "🧩", "Trencaclosques", "Encerta les 3 preguntes de regla d’una partida"],
     ["llarga", "📏", "Quilomètrica", "Una paraula de 14 lletres o més"],
     ["mirall", "🪞", "Mirall", "Respon amb un palíndrom de 5 lletres o més"],
     ["paris", "🗼", "Bonjour", "Arriba a París"],
@@ -57,7 +57,7 @@
     if (r.left >= 25) unlock("llampec");
     if (r.left <= 3) unlock("pels");
     if (game.streak >= 5) unlock("ratxa5");
-    if (game.regla >= 4) unlock("regles");
+    if (game.regla >= 3) unlock("regles");
     if (w.length >= 14) unlock("llarga");
     if (w.length >= 5 && w === [...w].reverse().join("")) unlock("mirall");
     progress();
@@ -70,9 +70,10 @@
     S.games++; S.km += r.km;
     if (r.daily) { if (S.daily[r.daily] === undefined) S.daily[r.daily] = r.total; unlock("diari"); }
     save();
-    if (r.tiers.length === 10 && r.tiers.every(t => t)) unlock("ple");
-    if (r.total >= 1000) unlock("mil");
-    if (r.total >= 800 && game && !game.jokers) unlock("net");
+    const eq = r.total * 10 / (r.tiers.length || 10);              // llindars pensats per a 10 preguntes: es normalitzen
+    if (r.tiers.length && r.tiers.every(t => t)) unlock("ple");
+    if (eq >= 1000) unlock("mil");
+    if (eq >= 800 && game && !game.jokers) unlock("net");
     progress();
     return { record, best: S.best };
   }
@@ -98,6 +99,12 @@
     start, round, stamp, end,
     joker() { if (game) game.jokers++; },
     daily: day => S.daily[day],
+    dailyRes: day => S.dailyRes && S.dailyRes[day],                  // detall de la partida del repte d'aquell dia (si s'ha fet)
+    saveDailyRes(day, o) {
+      S.dailyRes = S.dailyRes || {}; S.dailyRes[day] = o;
+      Object.keys(S.dailyRes).sort().slice(0, -45).forEach(k => delete S.dailyRes[k]);   // només els darrers 45 dies
+      save();
+    },
     // dies seguits amb el repte del dia fet (si avui encara no s'ha fet, compta des d'ahir)
     dailyStreak() {
       const key = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();

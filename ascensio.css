@@ -538,7 +538,7 @@ input.bad { animation: badflash 0.5s ease-out; }
   width: 72px;
   height: 5px;
   margin: 6px auto 0;
-  background: repeating-linear-gradient(90deg, #f2c94e 0 12px, #c82020 12px 26px, #f2c94e 26px 38px, #c82020 38px 52px, #f2c94e 52px 64px, #c82020 64px 72px);
+  background: repeating-linear-gradient(90deg, #f2c94e 0 8px, #c82020 8px 16px, #f2c94e 16px 24px, #c82020 24px 32px, #f2c94e 32px 40px, #c82020 40px 48px, #f2c94e 48px 56px, #c82020 56px 64px, #f2c94e 64px 72px); /* senyera: 9 franges de 8 px (5 grogues + 4 vermelles) */
   box-shadow: 0 0 0 1px var(--edge);
 }
 #start p { font-size: 20px; margin: 10px 0 18px; }
