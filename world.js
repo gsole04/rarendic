@@ -217,7 +217,7 @@
         if ((x === x0 || x === x1) && (y === y0 || y === y1)) continue; set(x, y, pick(RP.wood, clamp(l, 0, 1), x, y));
       }
       for (let y = y0 + 1; y < y1; y++) for (let x = x0 - 2; x <= x0 + 2; x++) { const dx = (x - x0) / 2.6, dy = (y - (y0 + y1) / 2) / 6.6, d = Math.sqrt(dx * dx + dy * dy); if (d < 1) set(x, y, pick(RP.sand, clamp(0.85 - (Math.floor(d * 3) % 2) * 0.28, 0, 1), x, y)); }
-      for (let x = 13; x <= 22; x++) for (let y = y0 - 1; y <= y1 - 3; y++) { const stripe = Math.floor((x - 13) / 2) % 2, ny = (y - y0) / (y1 - y0); set(x, y, pick(stripe ? RP.gold : RP.red, clamp(0.78 - ny * 0.45, 0, 1), x, y)); }
+      for (let x = 9; x <= 26; x++) for (let y = y0 - 1; y <= y1 - 3; y++) { const stripe = Math.floor((x - 9) / 2) % 2, ny = (y - y0) / (y1 - y0); set(x, y, pick(stripe ? RP.red : RP.gold, clamp(0.78 - ny * 0.45, 0, 1), x, y)); }  // senyera: 9 franges de 2 px (5 grogues + 4 vermelles), comença i acaba en groc
       for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = 28; x <= 38; x++) { const dx = (x - 31) / 7.5, dy = (y - 12) / 8; if (dx * dx + dy * dy < 1) set(x, y, pick(RP.wood, clamp(0.8 - dy * 0.35 - (dx > 0.5 ? 0.15 : 0), 0, 1), x, y)); }
       for (let y = 9; y <= 17; y++) for (let x = 31; x <= 37; x++) { const dx = (x - 34) / 4, dy = (y - 13) / 4.6; if (dx * dx + dy * dy < 1) set(x, y, pick(RP.skin, 0.78 - dy * 0.2, x, y)); }
       set(32, 14, RP.red[3]); set(33, 14, RP.red[3]); set(38, 14, RP.red[3]);
@@ -809,7 +809,7 @@
     }
     g.drawImage(TIO, 0, 0, 40, 24, dx, top, dw, dh);
     const hm = P.hm | 0;                                                                         // faldilla de la manta, desplaçada una cel enrere
-    for (let r = 0; r < 3; r++) for (let sx = 13; sx <= 22; sx++) { if (r === 2 && (sx & 1)) continue; g.fillStyle = Math.floor((sx - 13) / 2) % 2 ? C_GOLD[3 - (r > 0 ? 1 : 0)] : C_RED[2 - (r > 0 ? 1 : 0)]; g.fillRect(mx(sx) + Math.round(hm * (r + 1) / 3), BB + r, 1, 1); }
+    for (let r = 0; r < 3; r++) for (let sx = 9; sx <= 26; sx++) { if (r === 2 && (sx & 1)) continue; g.fillStyle = Math.floor((sx - 9) / 2) % 2 ? C_RED[2 - (r > 0 ? 1 : 0)] : C_GOLD[3 - (r > 0 ? 1 : 0)]; g.fillRect(mx(sx) + Math.round(hm * (r + 1) / 3), BB + r, 1, 1); }
     const fc = FACE[P.face || "n"]; g.drawImage(Array.isArray(fc) ? fc[0] : fc, mx(31), my(9));
     const tax = mx(28), tay = my(3), ttx = tax + (P.tas[0] | 0), tty = tay + (P.tas[1] | 0);       // borla de la barretina (clau, no molla)
     ln(tax, tay, ttx, tty, C_RED[1], g); ln(tax, tay + 1, ttx, tty + 1, C_RED[0], g); g.fillStyle = C_GOLD[3]; g.fillRect(ttx - 1, tty, 3, 2); g.fillStyle = C_GOLD[4]; g.fillRect(ttx - 1, tty, 1, 1);
